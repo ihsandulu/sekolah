@@ -1464,7 +1464,7 @@ class api extends CI_Controller
 
 					$inputpesan["user_nisn"] = $user->user_nisn;
 					$inputpesan["user_nik"] = $user->user_nik;
-					$inputpesan["pesan_code"] = 2;
+					$inputpesan["pesan_code"] = 3;
 					$inputpesan["pesan_tipe"] = "walimurid";
 					$inputpesan["pesan_isi"] = $pesan;
 					$inputpesan["user_token"] = $user->user_token;
@@ -1821,7 +1821,7 @@ class api extends CI_Controller
 
 					$inputpesan["user_nisn"] = $user->user_nisn;
 					$inputpesan["user_nik"] = $user->user_nik;
-					$inputpesan["pesan_code"] = 2;
+					$inputpesan["pesan_code"] = 3;
 					$inputpesan["pesan_tipe"] = "walimurid";
 					$inputpesan["pesan_isi"] = $pesan;
 					$inputpesan["user_token"] = $user->user_token;
@@ -1829,7 +1829,7 @@ class api extends CI_Controller
 					$inputpesan["user_tokenortu"] = $user->user_tokenortu;
 					$this->db->insert("pesan", $inputpesan);
 					$pesan_id = $this->db->insert_id();
-					$pesan_code = 2;
+					$pesan_code = 3;
 
 					//ulang bagian ini jika ingin mengirim pesan ke orang tua, guru, dan siswa sekaligus, maka token yang digunakan adalah token masing-masing. Jika ingin mengirim ke orang tua saja, gunakan token orang tua. Jika ingin mengirim ke guru saja, gunakan token guru. Jika ingin mengirim ke siswa saja, gunakan token siswa.
 					$message = $pesan_code . '|' . $pesan_id . '|' . $nisn . '|' . $tipe . '|' . $pesan . '|' . $token;
@@ -2022,7 +2022,7 @@ class api extends CI_Controller
 					$pesan = "Guru " . $user->user_name . " telah " . $type . " pada " . $input["absengh_datetime"];
 
 					$inputpesan["user_nik"] = $user->user_nik;
-					$inputpesan["pesan_code"] = 2;
+					$inputpesan["pesan_code"] = 3;
 					$inputpesan["pesan_tipe"] = $tipe;
 					$inputpesan["pesan_isi"] = $pesan;
 					$inputpesan["user_token"] = $user->user_token;
@@ -2030,7 +2030,7 @@ class api extends CI_Controller
 					$inputpesan["user_tokenortu"] = $user->user_tokenortu;
 					$this->db->insert("pesan", $inputpesan);
 					$pesan_id = $this->db->insert_id();
-					$pesan_code = 2;
+					$pesan_code = 3;
 
 					$kepsek = $this->db
 						->where("user_kepsek", 1)
