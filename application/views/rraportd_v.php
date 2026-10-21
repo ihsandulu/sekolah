@@ -81,6 +81,11 @@
         $nss = $row->sekolah_nss;
         $semester1 = $row->sekolah_semester1;
         $semester2 = $row->sekolah_semester2;
+        if ($_GET["nilai_semester"] == 1) {
+            $semesternow = $row->sekolah_semester1;
+        } else {
+            $semesternow = $row->sekolah_semester2;
+        }
     }
 
     $usern = $this->db
@@ -236,10 +241,11 @@
                               SUM(CASE WHEN absen_type = 4 THEN 1 ELSE 0 END) AS izin")
                         ->where("sekolah_id", $this->session->userdata("sekolah_id"))
                         ->where("user_id", $this->input->get("user_id"))
-                        ->where("absen_date >=", $semester2)
-                        ->where("absen_date <", date("Y-m-d"))
+                        ->where("absen_date >=", $semesternow)
+                        ->where("absen_date <=", date("Y-m-d"))
                         ->group_by("user_id")
                         ->get("absen");
+                        // echo $this->db->last_query();
                     $hadir = 0;
                     $sakit = 0;
                     $izin = 0;
