@@ -186,6 +186,16 @@
                             $nilaiuser[$row->matpel_id][$row->sumatif_id] = $row->nilai_score;
                         }
                         // print_r($nilaiuser);
+                        $seni = 0;
+                        $tingkat = explode('.', (string) $kelas)[0];
+
+                        if ($tingkat == 'VII') {
+                            $seni = 18;
+                        } elseif ($tingkat == 'VIII') {
+                            $seni = 10;
+                        } elseif ($tingkat == 'IX') {
+                            $seni = 15;
+                        }
 
                         $matpel = $this->db
                             ->select("*,matpel_sekolah.matpel_id AS matpel_id")
@@ -193,8 +203,8 @@
                             ->join("matpelkelas", "matpelkelas.sekolah_id=matpel_sekolah.sekolah_id AND matpelkelas.kelas_id=$kelas_id AND matpelkelas.matpel_id=matpel_sekolah.matpel_id", "left")
                             ->where("matpel_sekolah.sekolah_id", $this->session->userdata("sekolah_id"))
                             // ->where("matpelkelas.kelas_id !=", "null")
-                            ->where_in("matpel.matpel_id", [7, 9, 1, 6, 4, 5, 2, 8, 11, 17, 3])
-                            ->order_by("FIELD(matpel.matpel_id, 7, 9, 1, 6, 4, 5, 2, 8, 11, 17, 3)", "", false)
+                            ->where_in("matpel.matpel_id", [7, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3])
+                            ->order_by("FIELD(matpel.matpel_id, 7, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3)", "", false)
                             ->get("matpel_sekolah");
                         foreach ($matpel->result() as $rowm) {
                             // $no = $sumatifno; 
@@ -245,7 +255,7 @@
                         ->where("absen_date <=", date("Y-m-d"))
                         ->group_by("user_id")
                         ->get("absen");
-                        // echo $this->db->last_query();
+                    // echo $this->db->last_query();
                     $hadir = 0;
                     $sakit = 0;
                     $izin = 0;
