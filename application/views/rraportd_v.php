@@ -176,6 +176,7 @@
                             ->where("sekolah_id", $this->session->userdata("sekolah_id"))
                             ->where("user_id", $this->input->get("user_id"))
                             ->where("nilai_year", date("Y"))
+                            ->where("nilai_semester", $this->input->get("nilai_semester"))
                             // ->where("user.user_tahunajaran !=", "0")
                             ->order_by("matpel_id", "ASC")
                             ->order_by("sumatif_id", "ASC")
@@ -197,14 +198,39 @@
                             $seni = 15;
                         }
 
+                        $ada_nilai = function ($data, $matpel_id) {
+                            if (!isset($data[$matpel_id]) || !is_array($data[$matpel_id])) {
+                                return false;
+                            }
+
+                            foreach ($data[$matpel_id] as $score) {
+                                if ($score !== null && $score !== '' && (float) $score != 0) {
+                                    return true;
+                                }
+                            }
+
+                            return false;
+                        };
+
+                        // Menentukan mata pelajaran agama
+                        $agama = 7;
+
+                        if ($ada_nilai($nilaiuser, 7)) {
+                            $agama = 7;
+                        } elseif ($ada_nilai($nilaiuser, 19)) {
+                            $agama = 19;
+                        } elseif ($ada_nilai($nilaiuser, 20)) {
+                            $agama = 20;
+                        }
+
                         $matpel = $this->db
                             ->select("*,matpel_sekolah.matpel_id AS matpel_id")
                             ->join("matpel", "matpel.matpel_id=matpel_sekolah.matpel_id", "left")
                             ->join("matpelkelas", "matpelkelas.sekolah_id=matpel_sekolah.sekolah_id AND matpelkelas.kelas_id=$kelas_id AND matpelkelas.matpel_id=matpel_sekolah.matpel_id", "left")
                             ->where("matpel_sekolah.sekolah_id", $this->session->userdata("sekolah_id"))
                             // ->where("matpelkelas.kelas_id !=", "null")
-                            ->where_in("matpel.matpel_id", [7, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3])
-                            ->order_by("FIELD(matpel.matpel_id, 7, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3)", "", false)
+                            ->where_in("matpel.matpel_id", [$agama, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3])
+                            ->order_by("FIELD(matpel.matpel_id, $agama, 9, 1, 6, 4, 5, 2, 8, 11, $seni, 3)", "", false)
                             ->get("matpel_sekolah");
                         foreach ($matpel->result() as $rowm) {
                             // $no = $sumatifno; 
