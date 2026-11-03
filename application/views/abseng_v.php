@@ -132,14 +132,14 @@
 							<div id="statuswa" align="center" style="font-size:30px;"></div>
 						</div>
 						<script>
-							tablesiswa();
+							tableguru();
 							var submitHandler = function() {
 								// do stuff
 								return false;
 							}
 
-							function tablesiswa() {
-								$.get("<?= base_url("api/tableabsen"); ?>")
+							function tableguru() {
+								$.get("<?= base_url("api/tableabsenguru"); ?>")
 									.done(function(data) {
 										$("#tableabsen").html(data);
 									});
@@ -165,7 +165,7 @@
 											$("#status").css("font-size", "25px");
 											// alert(data.name+','+data.typename+','+data.datetime+','+data.number+','+data.id);
 											setTimeout(() => {
-												tablesiswa();
+												tableguru();
 											}, 1000);											
 										} else {
 											$("#status").css("color", "red");
@@ -177,17 +177,18 @@
 								$("#nik").val("");
 							}
 
-							function hapusAbsen(absen_id) {
+							function hapusabsengh(absengh_id) {
 								let konfirmasi = confirm("Apakah anda yakin akan menghapus data ini ?");
 								if (!konfirmasi) {
 									return false;
 								}
-								$.get("<?= base_url("api/hapusabsen"); ?>", {
-										absen_id: absen_id
+								// alert("<?= base_url("api/hapusabsengh"); ?>?absengh_id=" + absengh_id);
+								$.get("<?= base_url("api/hapusabsengh"); ?>", {
+										absengh_id: absengh_id
 									})
 									.done(function(data) {
 										alert(data);
-										tablesiswa();
+										tableguru();
 									});
 							}
 						</script>

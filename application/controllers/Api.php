@@ -2210,6 +2210,7 @@ class api extends CI_Controller
 					$data["typename"] = $type;
 					$data["datetime"] = date("d, M Y H:i:s");
 					$data["message"] = "Absensi Anda Berhasil!";
+					$data["url"] = base_url("api/qrcodeguru?nik=" . $nik);
 
 					//cek terlambat
 					if ($_GET["type"] == 1) {
@@ -2613,10 +2614,62 @@ class api extends CI_Controller
 	<?php
 	}
 
+	public function tableabsenguru()
+	{
+	?>
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Sekolah</th>
+					<th>NIK/NIP</th>
+					<th>Nama</th>
+					<th>Absen</th>
+					<th>Delete</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+				$where["absengh_date"] = date("Y-m-d");
+				$absengh = $this->db
+					->join("user", "user.user_id=absengh.user_id", "left")
+					->order_by("absengh_datetime", "desc")
+					->get_where("absengh", $where);
+				// echo $this->db->last_query();
+				foreach ($absengh->result() as $absengh) {
+					if ($absengh->absengh_type == 1) {
+						$type = "Masuk";
+					} else {
+						$type = "Pulang";
+					}
+				?>
+					<tr>
+						<td><?= $absengh->absengh_datetime; ?></td>
+						<td><?= $absengh->user_nik; ?></td>
+						<td><?= $absengh->user_name; ?></td>
+						<td><?= $type; ?></td>
+						<td><button onclick="hapusabsengh(<?= $absengh->absengh_id; ?>)" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button></td>
+					</tr>
+				<?php } ?>
+			</tbody>
+		</table>
+	<?php
+	}
+
 	public function hapusabsen()
 	{
 		$where["absen_id"] = $this->input->get("absen_id");
 		$this->db->delete("absen", $where);
+		if ($this->db->affected_rows() > 0) {
+			echo "Hapus Absen Berhasil";
+		} else {
+			echo "Hapus Absen Gagal";
+		}
+	}
+
+	public function hapusabsengh()
+	{
+		$where["absengh_id"] = $this->input->get("absengh_id");
+		$this->db->delete("absengh", $where);
 		if ($this->db->affected_rows() > 0) {
 			echo "Hapus Absen Berhasil";
 		} else {
