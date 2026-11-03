@@ -1559,6 +1559,160 @@ class api extends CI_Controller
 		$this->djson($data);
 	}
 
+	public function absenguru()
+	{
+
+		$data["id"] = 0;
+		$data["name"] = '';
+		$data["number"] = '';
+		$data["type"] = 0;
+		$data["typename"] = '';
+		$data["datetime"] = date("d, M Y H:i:s");
+		$data["url"] = '';
+		$data["success"] = 0;
+		$data["message"] = "Tidak ada data!";
+		$data["terlambat"] = 0;
+		$data["kaliterlambat"] = 0;
+
+		if ($_GET["type"] == 1) {
+			$type = "Masuk";
+		} else {
+			$type = "Pulang";
+		}
+		$absengh = $this->db
+			->join("user", "user.user_id=absengh.user_id", "left")
+			->where("absengh_date", date("Y-m-d"))
+			->where("absengh_nik", $_GET["nik"])
+			->group_start()
+			->where("absengh_type", "0")
+			->or_where("absengh_type", "3")
+			->or_where("absengh_type", "4")
+			->or_where("absengh_type", $_GET["type"])
+			->group_end()
+			->get("absengh");
+		// echo $this->db->last_query();
+		if ($absengh->num_rows() == 0) {
+			$where["user_nik"] = $_GET["nik"];
+			$user = $this->db
+				->get_where("user", $where);
+			// echo $this->db->last_query();
+			if ($user->num_rows() > 0) {
+				foreach ($user->result() as $user) {
+					$input["absengh_datetime"] = date("Y-m-d H:i:s");
+					$input["absengh_year"] = date("Y");
+					$input["absengh_date"] = date("Y-m-d");
+					$input["absengh_nik"] = $user->user_nik;
+					$input["user_id"] = $user->user_id;
+					$input["absengh_remarks"] = "Absen Barcode";
+					$input["sekolah_id"] = $this->session->userdata("sekolah_id");
+					$input["absengh_status"] = 1;
+					$input["absengh_type"] = $_GET["type"];
+					$this->db->insert("absengh", $input);
+					// echo $this->db->last_query();
+
+					//MULAI KIRIM PESAN KE KEPSEK
+					$nik = $user->user_nik;
+					$token = $user->user_tokenortu;
+					$tipe = "guru";
+					$pesan = "Guru " . $user->user_name . " telah " . $type . " pada " . $input["absengh_datetime"];
+
+					$inputpesan["user_nisn"] = $user->user_nisn;
+					$inputpesan["user_nik"] = $user->user_nik;
+					$inputpesan["pesan_code"] = 3;
+					$inputpesan["pesan_tipe"] = "guru";
+					$inputpesan["pesan_isi"] = $pesan;
+					$inputpesan["user_token"] = $user->user_token;
+					$inputpesan["user_tokenguru"] = $user->user_tokenguru;
+					$inputpesan["user_tokenortu"] = $user->user_tokenortu;
+					$this->db->insert("pesan", $inputpesan);
+					$pesan_id = $this->db->insert_id();
+					$pesan_code = 3;
+					// echo $this->db->last_query();
+
+					//ulang bagian ini jika ingin mengirim pesan ke orang tua, guru, dan siswa sekaligus, maka token yang digunakan adalah token masing-masing. Jika ingin mengirim ke orang tua saja, gunakan token orang tua. Jika ingin mengirim ke guru saja, gunakan token guru. Jika ingin mengirim ke siswa saja, gunakan token siswa.
+					$message = $pesan_code . '|' . $pesan_id . '|' . $nik . '|' . $tipe . '|' . $pesan . '|' . $token;
+					$url = "https://qithy.my.id:8000/broadcast/TRP-20241010-01?kirim=&message=" . urlencode($message);
+					$data["urlbroadcast"] = urldecode($url);
+					$response = @file_get_contents($url);
+
+					if ($response === false) {
+						error_log("Gagal kirim notif");
+						// return false;
+					}
+					//AKHIR KIRIM PESAN KE ORTU
+
+					$data["success"] = 1;
+					$data["id"] = $user->user_id;
+					$data["name"] = $user->user_name;
+					$data["type"] = $_GET["type"];
+					$data["typename"] = $type;
+					$data["datetime"] = date("d, M Y H:i:s");
+					$data["message"] = "Absensi Anda Berhasil!";
+					$data["url"] = base_url("api/qrcodeguru?nik=" . $user->user_nik);
+
+					//cek terlambat
+					/* if ($_GET["type"] == 1) {
+						$jamkelas = $this->db
+							->join("jamabsen", "jamabsen.jamabsen_id=jamkelas.jamabsen_id", "left")
+							->where("kelas_id", $user->kelas_id)
+							->get("jamkelas");
+						$jammasuk = "07:00:00"; // default
+						foreach ($jamkelas->result() as $rows) {
+							$jammasuk = $rows->jamabsen_masuk;
+						}
+						$jammasuk = date("Y-m-d " . $jammasuk);
+						if ($input["absengh_datetime"] > $jammasuk) {
+							//cek point
+							$pelanggaran_point = -1;
+							$mpelanggaran = $this->db->where("mpelanggaran_id", "-1")->get("mpelanggaran");
+							foreach ($mpelanggaran->result() as $rows) {
+								$pelanggaran_point = $rows->mpelanggaran_point;
+							}
+							$inputpelanggaran["mpelanggaran_id"] = -1;
+							$inputpelanggaran["pelanggaran_point"] = $pelanggaran_point;
+							$inputpelanggaran["user_nik"] = $_GET["nik"];
+							$inputpelanggaran["sekolah_id"] = $this->session->userdata("sekolah_id");
+							$inputpelanggaran["kelas_id"] = $user->kelas_id;
+							$inputpelanggaran["pelanggaran_notes"] = "";
+							$inputpelanggaran["pelanggaran_date"] = date("Y-m-d");
+							$inputpelanggaran["pelanggaran_year"] = date("Y");
+							$this->db->insert("pelanggaran", $inputpelanggaran);
+
+							//update berapa kali terlambat
+							$terlambat = $user->user_terlambat + 1;
+							$inputuser["user_terlambat"] = $terlambat;
+							if ($terlambat >= $this->session->userdata("sekolah_sendterlambat")) {
+								$data["terlambat"] = 1;
+								$data["kaliterlambat"] = $terlambat;
+								$inputuser["user_terlambat"] = 0;
+							}
+							$this->db->update("user", $inputuser, array("user_id" => $user->user_id));
+						}
+					} */
+				}
+			} else {
+				$data["success"] = 0;
+				$data["message"] = "Data Guru Tidak Ditemukan!";
+			}
+		} else {
+
+			foreach ($absengh->result() as $absengh) {
+				$data["success"] = 1;
+				$data["id"] = $absengh->user_id;
+				$data["name"] = $absengh->user_name;
+				$data["type"] = $_GET["type"];
+				$data["typename"] = $type;
+				$data["datetime"] = date("d, M Y H:i:s");
+				$data["message"] = "Absen berhasil!";
+				$data["url"] = base_url("api/qrcodeguru?nik=" . $absengh->user_nik);
+			}
+
+			$data["success"] = 0;
+			$data["message"] = "Duplikat data!";
+		}
+		$this->djson($data);
+	}
+
 	public function simpan_token()
 	{
 		if ($this->input->get("tipe") == "siswa") {
@@ -2406,6 +2560,12 @@ class api extends CI_Controller
 	{
 		require_once("phpqrcode/qrlib.php");
 		$isi = $_GET["nisn"];
+		QRcode::png($isi);
+	}
+	public function qrcodeguru()
+	{
+		require_once("phpqrcode/qrlib.php");
+		$isi = $_GET["nik"];
 		QRcode::png($isi);
 	}
 

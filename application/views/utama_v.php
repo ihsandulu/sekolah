@@ -52,21 +52,38 @@
                         </div>
                         <?php if ($this->session->userdata("position_id") != 4) { ?>
                             <div class="alert alert-block alert-success row">
-                                <div class="col-md-4">
-                                    <a href="<?= base_url("absen?type=1&color=green;"); ?>" class="btn btn-block btn-success">
-                                        Absensi Masuk
+                                <div class="col-md-6">
+                                    <a href="<?= base_url("absen?type=1&color=green;"); ?>" class="btn btn-block btn-primary">
+                                        Absensi Masuk Siswa
                                     </a>
                                 </div>
-                                <div class="col-md-4">
-                                    <a href="<?= base_url("absen?type=2&color=orange;"); ?>" class="btn btn-block btn-warning">
-                                        Absensi Keluar
+                                <div class="col-md-6">
+                                    <a href="<?= base_url("absen?type=2&color=orange;"); ?>" class="btn btn-block btn-success">
+                                        Absensi Keluar Siswa
                                     </a>
                                 </div>
-                                <div class="col-md-4">
+                                <!-- <div class="col-md-4">
                                     <a href="<?= base_url("pelunasanwa?color=blue;"); ?>" class="btn btn-block btn-primary">
                                         Blast Notification
                                     </a>
+                                </div> -->
+                            </div>
+                            <div class="alert alert-block alert-danger row">
+                                <div class="col-md-6">
+                                    <a href="<?= base_url("abseng?type=1&color=blue;"); ?>" class="btn btn-block btn-info">
+                                        Absensi Masuk Guru
+                                    </a>
                                 </div>
+                                <div class="col-md-6">
+                                    <a href="<?= base_url("abseng?type=2&color=red;"); ?>" class="btn btn-block btn-warning">
+                                        Absensi Keluar Guru
+                                    </a>
+                                </div>
+                                <!-- <div class="col-md-4">
+                                    <a href="<?= base_url("pelunasanwa?color=blue;"); ?>" class="btn btn-block btn-primary">
+                                        Blast Notification
+                                    </a>
+                                </div> -->
                             </div>
                             <div class="row">
                                 <div class="space-6"></div>

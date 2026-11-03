@@ -111,7 +111,7 @@
 						} else {
 							$type = "Pulang";
 						} ?>
-						Absensi : <span style="color:<?= $_GET["color"]; ?> ;"><?= $type; ?></span>
+						Absensi Siswa: <span style="color:<?= $_GET["color"]; ?> ;"><?= $type; ?></span>
 					</div>
 				</div>
 
