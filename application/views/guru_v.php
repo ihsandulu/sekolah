@@ -220,20 +220,25 @@
                           //echo $this->db->last_query();
                           foreach ($usr->result() as $user) { ?>
                             <tr>
-                              <td style="padding-left:0px; padding-right:0px;">
-                                <form method="post" class="col-md-3" style="padding:0px;">
+                              <td style="padding-left:0px; padding-right:0px; min-width:300px;">
+                                <form method="post" class="col-md-2" style="padding:0px;">
+                                  <a data-toggle="tooltip" title="Barcode" class="btn btn-default" href="<?= site_url("barcodecetakguru?barcode=" . $user->user_nik); ?>" target="_blank" rel="noopener noreferrer">
+                                    <span class="fa fa-barcode" style="color:white;"></span>
+                                  </a>
+                                </form>
+                                <form method="post" class="col-md-2" style="padding:0px;">
                                   <a data-toggle="tooltip" title="Class" class="btn btn-info" href="<?= site_url("kelas_guru?user_id=" . $user->user_id); ?>"><span class="fa fa-institution" style="color:white;"></span> </a>
                                 </form>
-                                <form method="post" class="col-md-3" style="padding:0px;">
+                                <form method="post" class="col-md-2" style="padding:0px;">
                                   <a data-toggle="tooltip" title="Matpel" class="btn btn-success" href="<?= site_url("matpelguru?user_id=" . $user->user_id); ?>"><span class="fa fa-database" style="color:white;"></span> </a>
                                 </form>
-                                <form method="post" class="col-md-3" style="padding:0px;">
+                                <form method="post" class="col-md-2" style="padding:0px;">
                                   <button class="btn btn-warning " name="edit" value="OK"><span class="fa fa-edit" style="color:white;"></span> </button>
                                   <input type="hidden" name="user_id" value="<?= $user->user_id; ?>" />
                                 </form>
 
                                 <?php if (!isset($_GET["id"])) { ?>
-                                  <form method="post" class="col-md-3" style="padding:0px;">
+                                  <form method="post" class="col-md-2" style="padding:0px;">
                                     <button class="btn btn-danger delete" name="delete" value="OK"><span class="fa fa-close" style="color:white;"></span> </button>
                                     <input type="hidden" name="user_id" value="<?= $user->user_id; ?>" />
                                   </form>
