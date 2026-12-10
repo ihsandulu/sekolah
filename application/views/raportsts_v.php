@@ -89,13 +89,23 @@
                                         <button class="btn btn-danger fa fa-close" onclick="window.close();"> Close</button>
                                         <?php
                                         //jumlah sumatif sekolah
-                                        $sumatif = $this->db
+                                        /* $sumatif = $this->db
                                             ->where("sekolah_id", $this->session->userdata("sekolah_id"))
                                             ->order_by("sumatif_name", "ASC")
-                                            ->get("sumatif");
+                                            ->get("sumatif"); */
+                                        $sumatif = $this->db
+                                            ->where("sekolah_id", $this->session->userdata("sekolah_id"))
+                                            ->where("matpel_id", $_GET["matpel_id"])
+                                            ->where("user_id", $_GET["guru_id"])
+                                            ->get("matpelguru");
+                                        // echo $this->db->last_query();die;
                                         $sumarray = array();
+                                        $sumatifn = 0;
                                         foreach ($sumatif->result() as  $sumatif) {
-                                            $sumarray[] = $sumatif->sumatif_id;
+                                            $sumatifn = $sumatif->matpelguru_sumatif;
+                                            for ($i = 1; $i <= $sumatifn; $i++) {
+                                                $sumarray[] = $i;
+                                            }
                                         }
                                         ?>
                                         <table border="1" id="myTable" class="table table-condensed table-hover mt-3">
@@ -104,14 +114,14 @@
                                                     <th rowspan="3">No.U</th>
                                                     <th rowspan="3">NISN</th>
                                                     <th rowspan="3">Nama Siswa</th>
-                                                    <th colspan="6"></th>
+                                                    <th colspan="<?= $sumatifn + 1; ?>"></th>
                                                     <!-- <th rowspan="3">SUMATIF TENGAH SEMESTER <?= strtoupper($semester); ?></th> -->
                                                     <th rowspan="3">SUMATIF AKHIR SEMESTER <?= strtoupper($semester); ?></th>
                                                     <th rowspan="3">NILAI RAPOR <?= strtoupper($psemester); ?></th>
                                                     <th rowspan="3">NILAI RAPOR PEMBULATAN UNTUK DI COPY KE FORMAT EXCEL IMPORT E-RAPOR</th>
                                                 </tr>
                                                 <tr>
-                                                    <th colspan="6">SUMATIF / FORMATIF HARIAN <?= strtoupper($psemester); ?></th>
+                                                    <th colspan="<?= $sumatifn + 1; ?>">SUMATIF / FORMATIF HARIAN <?= strtoupper($psemester); ?></th>
                                                 </tr>
                                                 <tr>
                                                     <?php
@@ -121,23 +131,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <?php
-                                                //jumlah sumatif guru
-                                                $sumatifn = 0;
-                                                $matpelguru = $this->db
-                                                    ->where("sekolah_id", $this->session->userdata("sekolah_id"))
-                                                    ->where("matpel_id", $this->input->get("matpel_id"))
-                                                    ->where("user_id", $this->input->get("guru_id"))
-                                                    ->get("matpelguru");
-                                                // echo $this->db->last_query();
-                                                foreach ($matpelguru->result() as $matpelguru) {
-                                                    $sumatifn = $matpelguru->matpelguru_sumatif;
-                                                }
-
-
-
-                                                // print_r($sumarray);die;
-
+                                                <?php 
 
                                                 if ($this->session->userdata("sekolah_id") > 0) {
                                                     $this->db->where("user.sekolah_id", $this->session->userdata("sekolah_id"));
@@ -219,7 +213,8 @@
                                                         <td>
                                                             <?php
                                                             // $rapor = (75 / 100 * $rerata) + ($tsemester * 12.5 / 100) + ($asemester * 12.5 / 100);
-                                                            $rapor =  ((3 * $rerata) + $asemester) / 4;
+                                                            // $rapor =  ((3 * $rerata) + $asemester) / 4;
+                                                            $rapor =  (70 / 100 * $rerata) + ($asemester * 30 / 100);
                                                             if ($rapor > 0) {
                                                                 echo number_format($rapor, 3, ",", ".");
                                                             } else {
