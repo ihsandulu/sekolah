@@ -82,6 +82,7 @@
                                     ->where("matpel_id", $this->input->get("matpel_id"))
                                     ->get();
                                 $nilaiarray = array();
+                                // echo $this->db->last_query();
                                 foreach ($nilai->result() as $nilai) {
                                     $nilaiarray[$nilai->user_id][$nilai->sumatif_id] = $nilai->nilai_score;
                                 }
