@@ -243,7 +243,7 @@
 
                                                         ?>
                                                             <td>
-                                                                <?php if($nsumatif<90){ echo "R"; } else { echo "T"; } ?>
+                                                                <?php if($nsumatif<=90){ echo "R"; } else { echo "T"; } ?>
                                                             </td>
 
                                                         <?php } ?>
