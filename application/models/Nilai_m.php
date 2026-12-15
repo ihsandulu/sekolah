@@ -189,7 +189,7 @@ class Nilai_M extends CI_Model
 
                                     if ($response === false) {
                                         error_log("Gagal kirim notif");
-                                        return false;
+                                        // return false;
                                     }
                                     //AKHIR KIRIM PESAN KE ORTU
                                     // echo $this->db->last_query();
@@ -252,7 +252,7 @@ class Nilai_M extends CI_Model
 
                                     if ($response === false) {
                                         error_log("Gagal kirim notif");
-                                        return false;
+                                        // return false;
                                     }
                                     //AKHIR KIRIM PESAN KE ORTU
 

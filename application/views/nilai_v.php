@@ -247,7 +247,7 @@
                                         </form>
                                     </div>
                                 <?php } else { ?>
-                                    <?php if ($message != "") { ?>
+                                    <?php if (isset($message) && $message != "") { ?>
                                         <div class="alert alert-info alert-dismissable">
                                             <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                             <strong><?= $message; ?></strong>

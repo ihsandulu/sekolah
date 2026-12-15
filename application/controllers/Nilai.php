@@ -8,7 +8,7 @@ class nilai extends CI_Controller {
 	{
 		$this->load->model('nilai_m');
 		$data=$this->nilai_m->data();
-		$this->parser->parse('nilai_v',$data);
+		$this->load->view('nilai_v',$data);
 		
 	}
 }
