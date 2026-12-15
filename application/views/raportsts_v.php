@@ -111,27 +111,28 @@
                                         <table border="1" id="myTable" class="table table-condensed table-hover mt-3">
                                             <thead>
                                                 <tr>
-                                                    <th rowspan="3">No.U</th>
-                                                    <th rowspan="3">NISN</th>
-                                                    <th rowspan="3">Nama Siswa</th>
-                                                    <th colspan="<?= $sumatifn + 1; ?>"></th>
-                                                    <!-- <th rowspan="3">SUMATIF TENGAH SEMESTER <?= strtoupper($semester); ?></th> -->
-                                                    <th rowspan="3">SUMATIF AKHIR SEMESTER <?= strtoupper($semester); ?></th>
-                                                    <th rowspan="3">NILAI RAPOR <?= strtoupper($psemester); ?></th>
-                                                    <th rowspan="3">NILAI RAPOR PEMBULATAN UNTUK DI COPY KE FORMAT EXCEL IMPORT E-RAPOR</th>
-                                                </tr>
-                                                <tr>
+                                                    <th rowspan="2">No.U</th>
+                                                    <th rowspan="2">NISN</th>
+                                                    <th rowspan="2">Nama Siswa</th>
                                                     <th colspan="<?= $sumatifn + 1; ?>">SUMATIF / FORMATIF HARIAN <?= strtoupper($psemester); ?></th>
+                                                    <!-- <th rowspan="3">SUMATIF TENGAH SEMESTER <?= strtoupper($semester); ?></th> -->
+                                                    <th rowspan="2">SUMATIF AKHIR SEMESTER <?= strtoupper($semester); ?></th>
+                                                    <th rowspan="2">NILAI RAPOR <?= strtoupper($psemester); ?></th>
+                                                    <th rowspan="2">NILAI RAPOR PEMBULATAN UNTUK DI COPY KE FORMAT EXCEL IMPORT E-RAPOR</th>
+                                                    <th colspan="<?= $sumatifn; ?>">Tingkat Pencapaian TP</th>
                                                 </tr>
                                                 <tr>
                                                     <?php
                                                     $no = 1;
                                                     foreach ($sumarray as $key => $value) { ?><th><?= $no++; ?></th><?php } ?>
                                                     <th>RERATA</th>
+                                                    <?php
+                                                    $no = 1;
+                                                    foreach ($sumarray as $key => $value) { ?><th>TP-<?= $no++; ?></th><?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <?php 
+                                                <?php
 
                                                 if ($this->session->userdata("sekolah_id") > 0) {
                                                     $this->db->where("user.sekolah_id", $this->session->userdata("sekolah_id"));
@@ -223,6 +224,29 @@
                                                             ?>
                                                         </td>
                                                         <td><?= round($rapor); ?></td>
+
+                                                        <?php
+
+                                                        $n = 0;
+                                                        $tnsumatif = 0;
+                                                        $rerata = 0;
+                                                        foreach ($sumarray as $key => $value) {
+                                                            if ($n <= $sumatifn) {
+                                                                $n++;
+                                                                if (isset($nilaiarray[$user->user_id][$value])) {
+                                                                    $nsumatif = $nilaiarray[$user->user_id][$value];
+                                                                } else {
+                                                                    $nsumatif = "0";
+                                                                }
+                                                                $tnsumatif += $nsumatif;
+                                                            }
+
+                                                        ?>
+                                                            <td>
+                                                                <?php if($nsumatif<90){ echo "R"; } else { echo "T"; } ?>
+                                                            </td>
+
+                                                        <?php } ?>
                                                     </tr>
                                                 <?php } ?>
                                             </tbody>
