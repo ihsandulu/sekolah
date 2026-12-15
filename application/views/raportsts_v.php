@@ -74,6 +74,10 @@
                                 if (isset($_GET['user_id']) && $_GET['user_id'] > 0) {
                                     $this->db->where("nilai.user_id", $_GET['user_id']);
                                 }
+
+                                if (isset($_GET['nilai_year']) && $_GET['nilai_year'] > 0) {
+                                    $this->db->where("nilai.nilai_year", $_GET['nilai_year']);
+                                }
                                 $nilai = $this->db->from("nilai")
                                     ->where("matpel_id", $this->input->get("matpel_id"))
                                     ->get();
@@ -243,7 +247,11 @@
 
                                                         ?>
                                                             <td>
-                                                                <?php if($nsumatif<=90){ echo "R"; } else { echo "T"; } ?>
+                                                                <?php if ($nsumatif <= 90) {
+                                                                    echo "R";
+                                                                } else {
+                                                                    echo "T";
+                                                                } ?>
                                                             </td>
 
                                                         <?php } ?>
